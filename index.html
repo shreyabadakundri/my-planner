@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My daily list</title>
+<style>
+body{font:17px/1.5 system-ui;color-scheme:dark;color:#e7e6d9;background:#0a0a0a;accent-color:#4552ff;margin:6% auto;padding:0 5%;max-width:36em}
+form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+input,button{padding:9px;border:1px solid #525258;border-radius:2px;max-width:100%;box-sizing:border-box;font:inherit}
+input[type=text]{width:11em}input[type=number]{width:5em}
+button{background:#4552ff;color:white;padding-inline:20px}
+label{display:grid;gap:5px}ul{list-style:none;padding:0}li{border-bottom:1px solid #2a2a2a;padding:.7em 0}
+li label{display:flex;gap:9px;align-items:center;overflow-wrap:anywhere}
+input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+input:checked+span{text-decoration:line-through;color:#aaa}
+#total{font-size:1.4em;font-weight:bold}
+</style></head><body>
+<h1>My daily list</h1>
+<p>Minutes left: <span id="total">0</span></p>
+<form id="entry">
+<label>Title<input id="title" type="text" required></label>
+<label>Minutes<input id="minutes" type="number" min="1" step="1" value="1" required></label>
+<button>Add</button>
+</form>
+<p role="status" id="notice"></p>
+<ul id="list"></ul>
+<script>
+const tasks = [];
+let nextId = 1;
+const byId = id => document.getElementById(id);
+
+byId('entry').onsubmit = event => {
+  event.preventDefault();
+  const title = byId('title').value.trim();
+  const minutes = Number(byId('minutes').value);
+  if (!title) {
+    byId('notice').textContent = 'Enter a task title that is not only spaces.';
+    return;
+  }
+  if (!Number.isInteger(minutes) || minutes < 1) {
+    byId('notice').textContent = 'Enter whole minutes, starting at 1.';
+    return;
+  }
+  tasks.push({id: 't' + nextId++, title, minutes, done: false});
+  byId('title').value = '';
+  byId('notice').textContent = 'Task added.';
+  draw();
+  byId('title').focus();
+};
+
+function minutesLeft(){
+  return tasks.filter(t => !t.done).reduce((sum, t) => sum + t.minutes, 0);
+}
+
+function draw(){
+  byId('total').textContent = minutesLeft();
+  byId('list').replaceChildren();
+  tasks.forEach(task => {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = task.done;
+    box.onchange = () => {
+      task.done = box.checked;
+      draw();
+    };
+    const line = document.createElement('span');
+    line.textContent = task.title + ' · ' + task.minutes + ' min';
+    label.append(box, line);
+    li.append(label);
+    byId('list').append(li);
+  });
+}
+
+draw();
+</script>
+</body></html>
